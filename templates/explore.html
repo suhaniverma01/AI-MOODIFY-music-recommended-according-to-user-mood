@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Explore Music{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <div>
+    <span class="eyebrow"><i class="bi bi-compass"></i> Discover</span>
+    <h1>Explore <span class="grad-text">Music</span></h1>
+    <p>Browse by musical universe, language, genre, or mood across our full-length catalog.</p>
+  </div>
+</section>
+
+<!-- Categories -->
+<section>
+  {% include "partials/section_head.html" with title="Musical Universes" subtitle="Explore dedicated curated libraries" %}
+  <div class="mood-grid">
+    {% for cat in categories %}
+    <a class="mood-card" href="{% url 'category_detail' slug=cat.slug %}" style="--g1: {{ cat.gradient_start }}; --g2: {{ cat.gradient_end }};">
+      <span class="mc-icon"><i class="bi {{ cat.icon }}"></i></span>
+      <span class="mc-name">{{ cat.name }}</span>
+      <span class="mc-desc">{{ cat.description }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Languages -->
+{% if languages %}
+<section>
+  {% include "partials/section_head.html" with title="Languages" subtitle="Find tracks in your native or preferred language" %}
+  <div class="chip-row">
+    {% for lang in languages %}
+    <a class="chip" href="{% url 'songs' %}?language={{ lang.code }}">
+      <i class="bi bi-translate me-1"></i>{{ lang.name }}{% if lang.native_name %} ({{ lang.native_name }}){% endif %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Genres -->
+{% if genres %}
+<section>
+  {% include "partials/section_head.html" with title="Popular Genres" %}
+  <div class="chip-row">
+    {% for genre in genres %}
+    <a class="chip" href="{% url 'songs' %}?genre={{ genre.slug }}">{{ genre.name }} ({{ genre.song_count }})</a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Trending Tracks Across All Categories -->
+<section data-queue>
+  {% include "partials/section_head.html" with title="Trending Across MOODIFY" more_url="/songs/" %}
+  <div class="card-grid">
+    {% for song in trending_songs %}
+    {% include "partials/song_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Featured Albums -->
+{% if featured_albums %}
+<section>
+  {% include "partials/section_head.html" with title="Featured Albums" more_url="/albums/" %}
+  <div class="card-grid">
+    {% for album in featured_albums %}
+    {% include "partials/album_card.html" with album=album %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+

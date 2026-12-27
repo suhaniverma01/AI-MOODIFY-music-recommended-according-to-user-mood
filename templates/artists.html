@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Artists · MOODIFY{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <div>
+    <span class="eyebrow"><i class="bi bi-people-fill"></i> Performers</span>
+    <h1>Explore <span class="grad-text">Artists</span></h1>
+    <p>Discover solo artists, groups, and bands across Bollywood, K-pop, Indie, and International music.</p>
+  </div>
+</section>
+
+<!-- Filter Toolbar -->
+<div class="panel my-3">
+  <form method="get" class="d-flex flex-wrap gap-2 align-items-center" data-ajax-form>
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search artists…" style="max-width: 250px;">
+    
+    <select name="category" class="form-select form-select-sm" style="max-width: 180px;" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.slug }}" {% if sel_cat == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="type" class="form-select form-select-sm" style="max-width: 160px;" onchange="this.form.submit()">
+      <option value="">All Types</option>
+      {% for code, label in artist_types %}
+      <option value="{{ code }}" {% if sel_type == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-sm btn-brand" type="submit"><i class="bi bi-filter me-1"></i>Filter</button>
+    {% if q or sel_cat or sel_type %}
+    <a class="btn btn-sm btn-ghost" href="{% url 'artists' %}">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Artists Grid -->
+<section>
+  {% if artists %}
+  <div class="card-grid">
+    {% for artist in artists %}
+    {% include "partials/artist_card.html" %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">No artists found matching your criteria.</div>
+  {% endif %}
+</section>
+{% endblock %}
+

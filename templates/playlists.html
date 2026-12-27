@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Playlists{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center mb-3"><h1 class="page-title m-0">Playlists</h1><a class="btn btn-brand ms-auto" href="{% url 'playlist_create' %}"><i class="bi bi-plus-lg me-1"></i>New playlist</a></div>
+<section>{% include "partials/section_head.html" with title="Your playlists" %}
+  {% if mine %}<div class="card-grid">{% for pl in mine %}{% include "partials/playlist_card.html" %}{% endfor %}</div>
+  {% else %}<div class="empty">You haven't created a playlist yet. <a href="{% url 'playlist_create' %}">Create your first one</a>.</div>{% endif %}</section>
+{% if featured %}<section>{% include "partials/section_head.html" with title="Featured by MOODIFY" %}<div class="card-grid">{% for pl in featured %}{% include "partials/playlist_card.html" %}{% endfor %}</div></section>{% endif %}
+{% endblock %}

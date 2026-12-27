@@ -1,0 +1,5 @@
+<a class="media-card album-card" href="{% url 'album_detail' pk=album.pk %}" title="{{ album.name }} — {{ album.artist.name }}">
+  <div class="mc-art">{% include "partials/cover.html" with obj=album %}</div>
+  <div class="mc-title">{{ album.name }}</div>
+  <div class="mc-sub">{{ album.artist.name }} · {{ album.get_album_type_display }}</div>
+</a>

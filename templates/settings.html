@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1 class="page-title">Settings</h1>
+<div class="form-page">
+<div class="panel mb-4">
+  <h2 class="h5 mb-1">Appearance</h2>
+  <p class="hint mb-3">Choose day or night mode. Auto follows your device.</p>
+  <div class="chip-row">
+    <button type="button" class="chip" data-theme-set="light"><i class="bi bi-sun-fill me-1"></i>Day</button>
+    <button type="button" class="chip" data-theme-set="dark"><i class="bi bi-moon-stars-fill me-1"></i>Night</button>
+    <button type="button" class="chip" data-theme-set="auto"><i class="bi bi-circle-half me-1"></i>Auto</button>
+  </div>
+</div>
+<form method="post" class="panel needs-validation" novalidate data-no-ajax>{% csrf_token %}
+  <h2 class="h5 mb-3">Change password</h2>
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+  {% for field in form %}<div class="mb-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div class="pw-wrap">{{ field }}<button type="button" class="pw-toggle" data-toggle-password aria-label="Show password"><i class="bi bi-eye"></i></button></div>
+    {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>{% endfor %}
+  <button class="btn btn-brand" type="submit">Update password</button>
+</form>
+<div class="panel mt-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h2 class="h5 mb-1"><i class="bi bi-spotify text-success me-2"></i>Spotify Integration</h2>
+      <p class="hint m-0">Connect Spotify for account synchronization and Web Playback SDK streaming.</p>
+    </div>
+    {% if spotify_account and spotify_account.is_connected %}
+      <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1"><i class="bi bi-check-circle-fill me-1"></i>Connected</span>
+    {% else %}
+      <span class="badge bg-secondary-subtle text-secondary px-2 py-1">Not Connected</span>
+    {% endif %}
+  </div>
+
+  {% if spotify_account and spotify_account.is_connected %}
+    <div class="d-flex align-items-center gap-3 p-3 bg-dark-subtle rounded-3 mb-3">
+      {% if spotify_account.avatar_url %}
+        <img src="{{ spotify_account.avatar_url }}" alt="" class="rounded-circle" style="width: 48px; height: 48px; object-fit: cover;">
+      {% else %}
+        <div class="avatar md bg-success text-white"><i class="bi bi-spotify"></i></div>
+      {% endif %}
+      <div class="flex-grow-1">
+        <div class="fw-bold">{{ spotify_account.display_name }}</div>
+        <div class="text-secondary small">
+          {% if spotify_account.email %}{{ spotify_account.email }} · {% endif %}
+          <span class="badge {% if spotify_account.is_premium %}bg-success{% else %}bg-secondary{% endif %} text-uppercase" style="font-size: 0.65rem;">
+            {{ spotify_account.product|default:"free" }}
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <form method="post" action="{% url 'spotify_match_songs' %}" data-no-ajax>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="settings">
+        <button class="btn btn-success btn-sm" type="submit" style="background-color: #1DB954; border-color: #1DB954;">
+          <i class="bi bi-music-note-list me-1"></i>Match catalog songs with Spotify
+        </button>
+      </form>
+      <form method="post" action="{% url 'spotify_disconnect' %}" data-no-ajax>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="settings">
+        <button class="btn btn-outline-danger btn-sm" type="submit">
+          <i class="bi bi-link-45deg me-1"></i>Disconnect Spotify
+        </button>
+      </form>
+    </div>
+    <p class="hint mt-2 mb-0">Looks up each catalog song on Spotify (takes a few seconds). Premium accounts then play the full tracks in the player bar.</p>
+  {% else %}
+    <p class="hint mb-3">Link your Spotify account to enable in-browser playback and sync your favorite artists and playlists.</p>
+    <a href="{% url 'spotify_connect' %}?next=settings" class="btn btn-success" data-no-ajax style="background-color: #1DB954; border-color: #1DB954;">
+      <i class="bi bi-spotify me-2"></i>Connect Spotify
+    </a>
+  {% endif %}
+</div>
+
+<div class="panel mt-4"><h2 class="h5 mb-2">Session</h2><p class="hint">Signed in as <b>{{ user.username }}</b>.</p>
+  <form method="post" action="{% url 'logout' %}" data-no-ajax>{% csrf_token %}<button class="btn btn-ghost" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Log out</button></form></div>
+</div>
+{% endblock %}

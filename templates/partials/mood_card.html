@@ -1,0 +1,6 @@
+<a class="mood-card" href="{% url 'mood_detail' mood.slug %}" style="--c1:{{ mood.gradient_start }};--c2:{{ mood.gradient_end }}">
+  {% if mood.cover_source %}<img src="{{ mood.cover_source }}" alt="" loading="lazy">{% endif %}
+  <i class="bi {{ mood.icon }} mood-icon"></i>
+  <div class="mood-name">{{ mood.name }}</div>
+  <div class="mood-cat">{{ mood.get_category_display }}</div>
+</a>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Your Library{% endblock %}
+{% block content %}
+<h1 class="page-title">Your Library</h1>
+<ul class="nav nav-pills lib-tabs" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#t-liked" type="button">Liked Songs <span class="count">{{ liked|length }}</span></button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-albums" type="button">Saved Albums <span class="count">{{ albums|length }}</span></button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-artists" type="button">Followed Artists <span class="count">{{ artists|length }}</span></button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-recent" type="button">Recently Played</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#t-playlists" type="button">Playlists <span class="count">{{ playlists|length }}</span></button></li>
+</ul>
+<div class="tab-content">
+  <div class="tab-pane fade show active" id="t-liked" data-queue data-liked-list>
+    {% if liked %}<div class="song-list">{% for song in liked %}{% include "partials/song_row.html" with idx=forloop.counter %}{% endfor %}</div>{% else %}<div class="empty">No liked songs yet. Tap the heart on any song.</div>{% endif %}</div>
+  <div class="tab-pane fade" id="t-albums">
+    {% if albums %}<div class="card-grid">{% for album in albums %}<div class="media-card" data-lib-item><div class="mc-art">{% include "partials/cover.html" with obj=album %}</div><div class="mc-title">{{ album.name }}</div><div class="mc-sub">{{ album.artist.name }}</div>
+      <button class="btn btn-sm btn-ghost mt-2" data-lib="unsave_album" data-id="{{ album.id }}" data-remove-item>Remove</button></div>{% endfor %}</div>{% else %}<div class="empty">No saved albums. Save albums from the <a href="{% url 'search' %}">search page</a>.</div>{% endif %}</div>
+  <div class="tab-pane fade" id="t-artists">
+    {% if artists %}<div class="card-grid">{% for artist in artists %}<div class="media-card artist-card" data-lib-item><div class="mc-art">{% include "partials/cover.html" with obj=artist round=True %}</div><div class="mc-title">{{ artist.name }}</div>
+      <button class="btn btn-sm btn-ghost mt-2" data-lib="unfollow_artist" data-id="{{ artist.id }}" data-remove-item>Unfollow</button></div>{% endfor %}</div>{% else %}<div class="empty">You aren't following anyone yet.</div>{% endif %}</div>
+  <div class="tab-pane fade" id="t-recent" data-queue>
+    {% if recent %}<div class="song-list">{% for song in recent %}{% include "partials/song_row.html" with idx=forloop.counter %}{% endfor %}</div>{% else %}<div class="empty">Nothing played yet.</div>{% endif %}</div>
+  <div class="tab-pane fade" id="t-playlists">
+    <div class="card-grid"><a class="media-card new-card" href="{% url 'playlist_create' %}"><div class="mc-art"><div class="cover plus"><i class="bi bi-plus-lg"></i></div></div><div class="mc-title">Create playlist</div></a>
+      {% for pl in playlists %}{% include "partials/playlist_card.html" %}{% endfor %}</div></div>
+</div>
+{% endblock %}

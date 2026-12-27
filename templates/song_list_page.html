@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><span class="page-icon"><i class="bi {{ icon }}"></i></span><div><h1 class="page-title m-0">{{ title }}</h1><span class="hint">{{ songs|length }} song{{ songs|length|pluralize }}</span></div>
+  {% if songs %}<button class="play-btn lg ms-auto" data-action="play-all" data-queue-target aria-label="Play all"><i class="bi bi-play-fill"></i></button>{% endif %}</div>
+<section data-queue {% if liked_page %}data-liked-list{% endif %}>
+  {% if songs %}<div class="song-list">{% for song in songs %}{% include "partials/song_row.html" with idx=forloop.counter %}{% endfor %}</div>
+  {% else %}<div class="empty">{{ empty }}</div>{% endif %}
+</section>
+{% endblock %}

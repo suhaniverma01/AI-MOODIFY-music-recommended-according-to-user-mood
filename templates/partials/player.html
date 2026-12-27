@@ -1,0 +1,34 @@
+<footer class="player" id="player" aria-label="Music player">
+  <audio id="audio" preload="metadata"></audio>
+  <div class="pl-track">
+    <div class="pl-cover cover g0" id="pl-cover"><i class="bi bi-music-note-beamed"></i></div>
+    <div class="pl-meta">
+      <div class="pl-title" id="pl-title">Nothing playing</div>
+      <div class="pl-artist" id="pl-artist">Pick a song to start</div>
+    </div>
+    <button class="icon-btn like-btn" id="pl-like" data-action="like" aria-label="Like"><i class="bi bi-heart"></i></button>
+  </div>
+  <div class="pl-center">
+    <div class="pl-controls">
+      <button class="icon-btn" id="pl-shuffle" title="Shuffle" aria-label="Shuffle"><i class="bi bi-shuffle"></i></button>
+      <button class="icon-btn" id="pl-prev" title="Previous" aria-label="Previous"><i class="bi bi-skip-start-fill"></i></button>
+      <button class="play-btn" id="pl-play" title="Play" aria-label="Play"><i class="bi bi-play-fill"></i></button>
+      <button class="icon-btn" id="pl-next" title="Next" aria-label="Next"><i class="bi bi-skip-end-fill"></i></button>
+      <button class="icon-btn" id="pl-repeat" title="Repeat" aria-label="Repeat"><i class="bi bi-repeat"></i></button>
+    </div>
+    <div class="pl-progress">
+      <span id="pl-current">0:00</span>
+      <input type="range" id="pl-seek" min="0" max="1000" value="0" step="1" aria-label="Seek">
+      <span id="pl-total">0:00</span>
+    </div>
+  </div>
+  <div class="pl-right">
+    {% if spotify_account and spotify_account.is_connected %}
+      <span class="badge bg-success-subtle text-success me-2 opacity-50" id="pl-spotify-status" title="Spotify Connected: {{ spotify_account.display_name }}">
+        <i class="bi bi-spotify"></i>
+      </span>
+    {% endif %}
+    <button class="icon-btn" id="pl-mute" title="Mute" aria-label="Mute"><i class="bi bi-volume-up-fill"></i></button>
+    <input type="range" id="pl-volume" min="0" max="100" value="80" aria-label="Volume">
+  </div>
+</footer>

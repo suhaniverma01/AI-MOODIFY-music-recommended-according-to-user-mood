@@ -1,0 +1,5 @@
+<a class="media-card" href="{% url 'playlist_detail' pl.pk %}">
+  <div class="mc-art">{% include "partials/cover.html" with obj=pl %}</div>
+  <div class="mc-title">{{ pl.name }}</div>
+  <div class="mc-sub">{% if pl.description %}{{ pl.description|truncatechars:48 }}{% else %}{{ pl.songs.count }} song{{ pl.songs.count|pluralize }}{% endif %}</div>
+</a>

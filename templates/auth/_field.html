@@ -1,0 +1,7 @@
+<div class="mb-3">
+  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% if password %}<div class="pw-wrap">{{ field }}<button type="button" class="pw-toggle" data-toggle-password aria-label="Show password"><i class="bi bi-eye"></i></button></div>
+  {% else %}{{ field }}{% endif %}
+  {% for e in field.errors %}<div class="field-error">{{ e }}</div>{% endfor %}
+  {% if field.help_text and show_help %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+</div>

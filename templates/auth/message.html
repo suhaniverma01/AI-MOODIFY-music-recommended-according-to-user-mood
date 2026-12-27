@@ -1,0 +1,5 @@
+{% extends "auth/base_auth.html" %}
+{% block card %}
+<h2>{{ heading }}</h2><p class="text-muted-2">{{ text }}</p>
+<a class="btn btn-brand w-100" href="{% url 'login' %}">Back to log in</a>
+{% endblock %}

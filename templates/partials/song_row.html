@@ -1,0 +1,16 @@
+{% load moodify_tags %}
+<div class="song-row" data-song="{{ song|song_json }}" data-song-id="{{ song.id }}">
+  <div class="sr-index"><span class="num">{{ idx }}</span><i class="bi bi-play-fill"></i><span class="eq"><i></i><i></i><i></i></span></div>
+  <div class="sr-main">
+    {% include "partials/cover.html" with obj=song %}
+    <div class="sr-text"><div class="sr-title">{{ song.title }}</div><div class="sr-artist">{{ song.artist.name }}</div></div>
+  </div>
+  <div class="sr-album d-none d-md-block">{{ song.album.name|default:"—" }}</div>
+  <div class="sr-tags d-none d-lg-block">{% for m in song.moods.all|slice:":2" %}<span class="tag">{{ m.name }}</span>{% endfor %}</div>
+  <div class="sr-actions">
+    <button class="icon-btn like-btn" data-action="like" data-id="{{ song.id }}" aria-label="Like"><i class="bi bi-heart"></i></button>
+    <button class="icon-btn" data-action="add-to-playlist" data-id="{{ song.id }}" aria-label="Add to playlist" title="Add to playlist"><i class="bi bi-plus-circle"></i></button>
+    {% if remove_from %}<button class="icon-btn" data-action="remove-from-playlist" data-playlist="{{ remove_from }}" data-id="{{ song.id }}" aria-label="Remove" title="Remove from playlist"><i class="bi bi-x-circle"></i></button>{% endif %}
+  </div>
+  <div class="sr-time">{{ song.duration|duration }}</div>
+</div>

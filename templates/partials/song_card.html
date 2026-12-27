@@ -1,0 +1,6 @@
+{% load moodify_tags %}
+<div class="media-card song-card" data-song="{{ song|song_json }}" data-song-id="{{ song.id }}">
+  <div class="mc-art">{% include "partials/cover.html" with obj=song %}<span class="mc-play"><i class="bi bi-play-fill"></i></span></div>
+  <div class="mc-title">{{ song.title }}</div>
+  <div class="mc-sub">{{ song.artist.name }}</div>
+</div>

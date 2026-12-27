@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}MOODIFY AI{% endblock %}
+{% block content %}
+<div id="ai-page"
+     data-predict-url="/api/predict-mood/"
+     data-mood-recs-url="/api/recommendations/mood/"
+     data-personal-url="/api/recommendations/personalized/"
+     data-demo-songs-url="/api/songs/">
+  <section class="hero-banner ai-hero"><div>
+    <span class="eyebrow"><i class="bi bi-stars"></i> MOODIFY AI</span>
+    <h1>Tell us how you <span class="grad-text">feel</span></h1>
+    <p>Describe your mood in your own words, or pick one below, and get songs that fit.</p></div></section>
+
+  <div class="ai-grid">
+    <form id="ai-form" class="panel" novalidate>
+      <label for="ai-text" class="form-label fw-semibold">How are you feeling?</label>
+      <textarea id="ai-text" class="form-control" rows="4" maxlength="500" placeholder="e.g. Exams are finally over and I want to celebrate with friends…"></textarea>
+      <div class="d-flex justify-content-between mt-1"><span class="hint m-0" id="ai-count">0 / 500</span></div>
+      <div class="form-label fw-semibold mt-3">Or choose a mood</div>
+      <div class="chip-row" id="ai-mood-chips">{% for m in moods %}<button type="button" class="chip" data-slug="{{ m.slug }}" data-name="{{ m.name }}">{{ m.name }}</button>{% endfor %}</div>
+      <div class="field-error d-none" id="ai-error"></div>
+      <button class="btn btn-brand mt-3" id="ai-submit" type="submit"><i class="bi bi-stars me-1"></i>Get recommendations</button>
+    </form>
+
+    <div class="panel">
+      <div class="form-label fw-semibold">Predicted mood</div>
+      <div id="ai-predicted" class="predicted"><span class="hint m-0">Your predicted mood will appear here.</span></div>
+    </div>
+  </div>
+
+  <div id="ai-demo-banner" class="demo-banner d-none"><i class="bi bi-exclamation-triangle-fill"></i>
+    <span><strong>TEMPORARY DEMO DATA.</strong> The AI backend isn't connected yet, so no mood was predicted. The songs below come from a plain database filter on the mood you selected.</span></div>
+
+  <section data-queue id="ai-results-section" class="d-none">{% include "partials/section_head.html" with title="Recommended songs" %}<div id="ai-results" class="song-list"></div></section>
+  <section data-queue id="ai-personal-section">{% include "partials/section_head.html" with title="Personalized for you" %}
+    <div id="ai-personal-note" class="hint"></div><div id="ai-personal" class="song-list"></div></section>
+</div>
+{% endblock %}

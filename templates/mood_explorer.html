@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Explore Moods{% endblock %}
+{% block content %}
+<h1 class="page-title">Explore moods</h1>
+<p class="hint">Find music for what you feel, what you're doing, or the vibe you want.</p>
+{% for label, moods in groups %}
+<section>{% include "partials/section_head.html" with title=label %}
+  <div class="mood-grid">{% for mood in moods %}{% include "partials/mood_card.html" %}{% endfor %}</div></section>
+{% empty %}<div class="empty">No moods yet. Add them in the admin panel or run <code>python manage.py seed_demo</code>.</div>
+{% endfor %}
+{% endblock %}

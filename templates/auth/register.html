@@ -1,0 +1,15 @@
+{% extends "auth/base_auth.html" %}
+{% block title %}Sign up{% endblock %}
+{% block card %}
+<h2>Create your account</h2><p class="text-muted-2">Free forever. Your mood, your music.</p>
+<form method="post" novalidate class="needs-validation" id="register-form">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>{% endif %}
+  {% include "auth/_field.html" with field=form.username %}
+  {% include "auth/_field.html" with field=form.email %}
+  {% include "auth/_field.html" with field=form.password1 password=True %}
+  {% include "auth/_field.html" with field=form.password2 password=True %}
+  <div class="form-text mb-3">Use at least 8 characters, not only numbers.</div>
+  <button class="btn btn-brand w-100" type="submit">Sign up</button>
+</form>
+<p class="auth-alt">Already have an account? <a href="{% url 'login' %}">Log in</a></p>
+{% endblock %}

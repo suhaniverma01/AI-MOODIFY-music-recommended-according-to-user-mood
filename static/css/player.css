@@ -1,0 +1,18 @@
+.player{position:fixed;left:0;right:0;bottom:0;height:var(--player-h);z-index:50;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);align-items:center;gap:18px;padding:0 24px;background:var(--glass-strong);backdrop-filter:blur(20px);border:1px solid var(--line-strong);box-shadow:0 -10px 40px var(--shadow-c)}
+.pl-track{display:flex;align-items:center;gap:14px;min-width:0}
+.pl-cover{width:58px;height:58px;font-size:1.4rem;border-radius:12px;box-shadow:0 6px 18px var(--shadow-c)}
+.pl-meta{min-width:0}.pl-title{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl-artist{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-center{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pl-controls{display:flex;align-items:center;gap:10px}
+.play-btn{width:46px;height:46px;border-radius:50%;border:0;background:var(--play-bg);color:var(--play-fg);font-size:1.7rem;display:grid;place-items:center;transition:.2s;cursor:pointer;padding:0}
+.play-btn:hover{transform:scale(1.08);background:var(--play-hover)}.play-btn.lg{width:58px;height:58px;font-size:2rem;background:var(--grad);color:var(--text-strong);box-shadow:0 10px 26px var(--glow-sh)}
+.pl-progress{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+.pl-progress span{width:40px;text-align:center}
+.pl-right{display:flex;align-items:center;justify-content:flex-end;gap:6px}.pl-right input{width:110px}
+#pl-seek,#pl-volume{-webkit-appearance:none;appearance:none;height:5px;border-radius:99px;outline:none;cursor:pointer;background:linear-gradient(90deg,var(--primary-2) var(--fill,0%),var(--track) var(--fill,0%))}
+#pl-seek{flex:1}
+#pl-seek::-webkit-slider-thumb,#pl-volume::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--thumb);opacity:0;transition:.15s}
+#pl-seek:hover::-webkit-slider-thumb,#pl-volume:hover::-webkit-slider-thumb{opacity:1}
+#pl-seek::-moz-range-thumb,#pl-volume::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--thumb)}
+.player.is-playing .pl-cover{animation:pulse 2.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--glow-sh)}}

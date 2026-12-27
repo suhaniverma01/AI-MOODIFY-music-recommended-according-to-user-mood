@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<section class="profile-head">
+  <span class="avatar xl">{% if user.avatar %}<img src="{{ user.avatar }}" alt="">{% else %}{{ user.display_name|slice:":1"|upper }}{% endif %}</span>
+  <div><span class="eyebrow">Profile</span><h1>{{ user.display_name }}</h1><div class="hint m-0">@{{ user.username }} · {{ user.email }}</div></div>
+  <div class="stat-row ms-lg-auto"><div><b>{{ stats.liked }}</b><span>Liked</span></div><div><b>{{ stats.playlists }}</b><span>Playlists</span></div><div><b>{{ stats.artists }}</b><span>Following</span></div></div>
+</section>
+<form method="post" enctype="multipart/form-data" class="panel needs-validation" novalidate data-no-ajax>{% csrf_token %}
+  <h2 class="h5 mb-3">Edit profile</h2>
+  <div class="row g-3">
+    <div class="col-md-6">{{ form.first_name.label_tag }}{{ form.first_name }}{% for e in form.first_name.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+    <div class="col-md-6">{{ form.last_name.label_tag }}{{ form.last_name }}</div>
+    <div class="col-md-6">{{ form.email.label_tag }}{{ form.email }}{% for e in form.email.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+    <div class="col-md-6">{{ form.profile_image.label_tag }}{{ form.profile_image }}{% for e in form.profile_image.errors %}<div class="field-error">{{ e }}</div>{% endfor %}</div>
+  </div>
+  <h2 class="h5 mt-4 mb-2">Preferred moods</h2>
+  <div class="chip-row chip-check">{% for c in form.preferred_moods %}{{ c.tag }}<label for="{{ c.id_for_label }}" class="chip">{{ c.choice_label }}</label>{% endfor %}</div>
+  <h2 class="h5 mt-4 mb-2">Preferred genres</h2>
+  <div class="chip-row chip-check">{% for c in form.preferred_genres %}{{ c.tag }}<label for="{{ c.id_for_label }}" class="chip">{{ c.choice_label }}</label>{% empty %}<span class="hint">No genres yet.</span>{% endfor %}</div>
+  <button class="btn btn-brand mt-4" type="submit">Save changes</button>
+</form>
+
+<section class="panel mt-4">
+  <div class="d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="avatar md {% if spotify_account and spotify_account.is_connected %}bg-success text-white{% else %}bg-secondary text-white{% endif %}">
+        <i class="bi bi-spotify"></i>
+      </div>
+      <div>
+        <h2 class="h6 mb-0">Spotify Account</h2>
+        {% if spotify_account and spotify_account.is_connected %}
+          <div class="small text-secondary">
+            Connected as <b>{{ spotify_account.display_name }}</b>
+            <span class="badge {% if spotify_account.is_premium %}bg-success{% else %}bg-secondary{% endif %} ms-1 text-uppercase" style="font-size: 0.65rem;">
+              {{ spotify_account.product|default:"free" }}
+            </span>
+          </div>
+        {% else %}
+          <div class="small text-secondary">No Spotify account linked</div>
+        {% endif %}
+      </div>
+    </div>
+    {% if spotify_account and spotify_account.is_connected %}
+      <form method="post" action="{% url 'spotify_disconnect' %}" data-no-ajax>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="profile">
+        <button class="btn btn-sm btn-outline-danger" type="submit">
+          <i class="bi bi-x-circle me-1"></i>Disconnect
+        </button>
+      </form>
+    {% else %}
+      <a href="{% url 'spotify_connect' %}?next=profile" class="btn btn-sm btn-success" data-no-ajax style="background-color: #1DB954; border-color: #1DB954;">
+        <i class="bi bi-spotify me-1"></i>Connect
+      </a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

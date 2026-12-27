@@ -1,0 +1,5 @@
+<a class="media-card artist-card" href="{% url 'artist_detail' pk=artist.pk %}">
+  <div class="mc-art">{% include "partials/cover.html" with obj=artist round=True %}</div>
+  <div class="mc-title">{{ artist.name }}</div>
+  <div class="mc-sub">{{ artist.get_artist_type_display|default:"Artist" }}{% if artist.country %} · {{ artist.country }}{% endif %}</div>
+</a>

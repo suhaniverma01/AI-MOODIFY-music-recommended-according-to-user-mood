@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Search · MOODIFY{% endblock %}
+{% block content %}
+<h1 class="page-title">Search MOODIFY</h1>
+<form class="search-panel" method="get" action="{% url 'search' %}" data-ajax-form>
+  <div class="search-big">
+    <i class="bi bi-search"></i>
+    <input type="search" name="q" value="{{ q }}" placeholder="Search songs, artists, albums, movie names, singers…" autofocus>
+  </div>
+  <div class="filters">
+    <select name="category" class="form-select" aria-label="Category">
+      <option value="">Any category</option>
+      {% for c in categories %}
+      <option value="{{ c.slug }}" {% if c.slug == sel_category %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="mood" class="form-select" aria-label="Mood">
+      <option value="">Any mood</option>
+      {% for m in moods %}
+      <option value="{{ m.slug }}" {% if m.slug == sel_mood %}selected{% endif %}>{{ m.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="genre" class="form-select" aria-label="Genre">
+      <option value="">Any genre</option>
+      {% for g in genres %}
+      <option value="{{ g.slug }}" {% if g.slug == sel_genre %}selected{% endif %}>{{ g.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="language" class="form-select" aria-label="Language">
+      <option value="">Any language</option>
+      {% for l in languages %}
+      <option value="{{ l.code }}" {% if l.code == sel_language %}selected{% endif %}>{{ l.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-brand" type="submit">Search</button>
+  </div>
+</form>
+
+{% if not searched %}
+  <section>
+    {% include "partials/section_head.html" with title="Browse Categories" %}
+    <div class="chip-row">
+      {% for c in categories %}
+      <a class="chip" href="{% url 'category_detail' slug=c.slug %}"><i class="bi {{ c.icon }} me-1"></i>{{ c.name }}</a>
+      {% endfor %}
+    </div>
+  </section>
+  <section>
+    {% include "partials/section_head.html" with title="Browse by Genre" %}
+    <div class="chip-row">
+      {% for g in genres %}
+      <a class="chip" href="?genre={{ g.slug }}">{{ g.name }}</a>
+      {% empty %}
+      <span class="hint">No genres yet.</span>
+      {% endfor %}
+    </div>
+  </section>
+  <section>
+    {% include "partials/section_head.html" with title="Browse by Mood" %}
+    <div class="chip-row">
+      {% for m in moods %}
+      <a class="chip" href="?mood={{ m.slug }}">{{ m.name }}</a>
+      {% endfor %}
+    </div>
+  </section>
+{% else %}
+  <section data-queue>
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      {% include "partials/section_head.html" with title="Song Results" subtitle="Found " %}{{ songs|length }} tracks
+      {% if songs %}<button class="btn btn-sm btn-brand" onclick="window.MoodifyPlayer.playAll(this.closest('section'))"><i class="bi bi-play-fill me-1"></i>Play all</button>{% endif %}
+    </div>
+    {% if songs %}
+    <div class="song-list">
+      {% for song in songs %}
+      {% include "partials/song_row.html" with idx=forloop.counter %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">No songs match your search query and filters.</div>
+    {% endif %}
+  </section>
+
+  {% if category_hits %}
+  <section>
+    {% include "partials/section_head.html" with title="Categories" %}
+    <div class="chip-row">
+      {% for c in category_hits %}
+      <a class="chip" href="{% url 'category_detail' slug=c.slug %}"><i class="bi {{ c.icon }} me-1"></i>{{ c.name }}</a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if artists %}
+  <section>
+    {% include "partials/section_head.html" with title="Artists" %}
+    <div class="card-grid">
+      {% for artist in artists %}
+      <div class="media-card artist-card">
+        <a href="{% url 'artist_detail' pk=artist.pk %}" class="mc-art">
+          {% include "partials/cover.html" with obj=artist round=True %}
+        </a>
+        <div class="mc-title"><a href="{% url 'artist_detail' pk=artist.pk %}">{{ artist.name }}</a></div>
+        <div class="mc-sub">{{ artist.get_artist_type_display|default:"Artist" }}</div>
+        <button class="btn btn-sm btn-ghost mt-2" data-lib="{% if artist.id in followed_ids %}unfollow_artist{% else %}follow_artist{% endif %}" data-id="{{ artist.id }}">
+          <span data-label>{% if artist.id in followed_ids %}Following{% else %}Follow{% endif %}</span>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if albums %}
+  <section>
+    {% include "partials/section_head.html" with title="Albums" %}
+    <div class="card-grid">
+      {% for album in albums %}
+      <div class="media-card">
+        <a href="{% url 'album_detail' pk=album.pk %}" class="mc-art">
+          {% include "partials/cover.html" with obj=album %}
+        </a>
+        <div class="mc-title"><a href="{% url 'album_detail' pk=album.pk %}">{{ album.name }}</a></div>
+        <div class="mc-sub">{{ album.artist.name }} · {{ album.get_album_type_display }}</div>
+        <button class="btn btn-sm btn-ghost mt-2" data-lib="{% if album.id in saved_ids %}unsave_album{% else %}save_album{% endif %}" data-id="{{ album.id }}">
+          <span data-label>{% if album.id in saved_ids %}Saved{% else %}Save{% endif %}</span>
+        </button>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if genre_hits %}
+  <section>
+    {% include "partials/section_head.html" with title="Genres" %}
+    <div class="chip-row">
+      {% for g in genre_hits %}
+      <a class="chip" href="?genre={{ g.slug }}">{{ g.name }}</a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if playlists %}
+  <section>
+    {% include "partials/section_head.html" with title="Playlists" %}
+    <div class="card-grid">
+      {% for pl in playlists %}
+      {% include "partials/playlist_card.html" %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

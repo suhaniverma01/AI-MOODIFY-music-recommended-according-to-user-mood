@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ playlist.name }}{% endblock %}
+{% block content %}
+<section class="playlist-head">
+  <div class="ph-art">{% include "partials/cover.html" with obj=playlist %}</div>
+  <div class="ph-info"><span class="eyebrow">Playlist</span><h1>{{ playlist.name }}</h1>
+    {% if playlist.description %}<p>{{ playlist.description }}</p>{% endif %}
+    <div class="hint m-0">{{ playlist.user.display_name }} · {{ songs|length }} song{{ songs|length|pluralize }}</div>
+    <div class="d-flex gap-2 flex-wrap mt-3 align-items-center">
+      {% if songs %}<button class="play-btn lg" data-action="play-all" aria-label="Play all"><i class="bi bi-play-fill"></i></button>{% endif %}
+      {% if is_owner %}<a class="btn btn-ghost" href="{% url 'playlist_edit' playlist.pk %}"><i class="bi bi-pencil me-1"></i>Edit</a>
+      <form method="post" action="{% url 'playlist_delete' playlist.pk %}" data-no-ajax onsubmit="return confirm('Delete this playlist?')">{% csrf_token %}<button class="btn btn-ghost text-danger" type="submit"><i class="bi bi-trash me-1"></i>Delete</button></form>{% endif %}
+    </div></div>
+</section>
+<section data-queue>
+  {% if songs %}<div class="song-list" id="pl-songs">{% for song in songs %}{% if is_owner %}{% include "partials/song_row.html" with idx=forloop.counter remove_from=playlist.pk %}{% else %}{% include "partials/song_row.html" with idx=forloop.counter %}{% endif %}{% endfor %}</div>
+  {% else %}<div class="empty">This playlist is empty.{% if is_owner %} Use the search box below to add songs.{% endif %}</div>{% endif %}
+</section>
+{% if is_owner %}
+<section id="pl-add-panel" data-playlist="{{ playlist.pk }}">{% include "partials/section_head.html" with title="Add songs" %}
+  <div class="search-big mb-3"><i class="bi bi-search"></i><input type="search" id="pl-add-input" placeholder="Search for songs to add…"></div>
+  <div id="pl-add-results" class="song-list"></div></section>
+{% endif %}
+{% endblock %}

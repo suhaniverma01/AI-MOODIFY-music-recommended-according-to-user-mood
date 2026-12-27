@@ -1,0 +1,61 @@
+# Environment variables & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+*credentials*
+*secret*
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Django databases & runtime files (db.sqlite3 contains user sessions & Spotify tokens)
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-shm
+db.sqlite3-wal
+*.sqlite3
+*.db
+local_settings.py
+*.log
+
+# Duplicate/backup patch folders & temporary test outputs
+MOODIFY_spotify_update/
+MOODIFY_repair/
+models/backup/
+media/songs/test_*.wav
+
+# Coverage & temporary files
+.coverage
+htmlcov/
+*.tmp
+*.bak
+
+# IDE & editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

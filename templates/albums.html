@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Albums · MOODIFY{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <div>
+    <span class="eyebrow"><i class="bi bi-disc-fill"></i> Discography</span>
+    <h1>Explore <span class="grad-text">Albums</span></h1>
+    <p>Discover complete studio albums, mini-albums, OSTs, and EPs across all categories.</p>
+  </div>
+</section>
+
+<!-- Filter Toolbar -->
+<div class="panel my-3">
+  <form method="get" class="d-flex flex-wrap gap-2 align-items-center" data-ajax-form>
+    <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search albums or artists…" style="max-width: 250px;">
+    
+    <select name="category" class="form-select form-select-sm" style="max-width: 180px;" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat.slug }}" {% if sel_cat == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+
+    <button class="btn btn-sm btn-brand" type="submit"><i class="bi bi-filter me-1"></i>Filter</button>
+    {% if q or sel_cat %}
+    <a class="btn btn-sm btn-ghost" href="{% url 'albums' %}">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Albums Grid -->
+<section>
+  {% if albums %}
+  <div class="card-grid">
+    {% for album in albums %}
+    {% include "partials/album_card.html" with album=album %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">No albums found matching your criteria.</div>
+  {% endif %}
+</section>
+{% endblock %}
+

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}All Songs · MOODIFY{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <div>
+    <span class="eyebrow"><i class="bi bi-music-note-list"></i> Catalog</span>
+    <h1>All <span class="grad-text">Songs</span></h1>
+    <p>Browse our complete full-length music library across all genres, moods, and languages.</p>
+  </div>
+</section>
+
+<!-- Filter Toolbar -->
+<div class="panel my-3">
+  <form method="get" class="row g-2 align-items-center" data-ajax-form>
+    <div class="col-md-3">
+      <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search songs, artists, movies…">
+    </div>
+    <div class="col-md-2 col-6">
+      <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if sel_cat == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 col-6">
+      <select name="genre" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Genres</option>
+        {% for g in genres %}
+        <option value="{{ g.slug }}" {% if sel_genre == g.slug %}selected{% endif %}>{{ g.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 col-6">
+      <select name="mood" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Moods</option>
+        {% for m in moods %}
+        <option value="{{ m.slug }}" {% if sel_mood == m.slug %}selected{% endif %}>{{ m.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 col-6">
+      <select name="language" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Languages</option>
+        {% for l in languages %}
+        <option value="{{ l.code }}" {% if sel_lang == l.code %}selected{% endif %}>{{ l.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-1 d-flex gap-1">
+      <button class="btn btn-sm btn-brand w-100" type="submit"><i class="bi bi-filter"></i></button>
+      {% if q or sel_cat or sel_genre or sel_mood or sel_lang %}
+      <a class="btn btn-sm btn-ghost" href="{% url 'songs' %}" title="Reset filters"><i class="bi bi-x-lg"></i></a>
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<!-- Song List -->
+<section data-queue>
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="hint m-0">Showing {{ songs|length }} of {{ total_count }} tracks</div>
+    {% if songs %}<button class="btn btn-sm btn-brand" onclick="window.MoodifyPlayer.playAll(this.closest('section'))"><i class="bi bi-play-fill me-1"></i>Play all</button>{% endif %}
+  </div>
+
+  {% if songs %}
+  <div class="song-list">
+    {% for song in songs %}
+    {% include "partials/song_row.html" with idx=forloop.counter %}
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="d-flex justify-content-center mt-4">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&category={{ sel_cat }}&genre={{ sel_genre }}&mood={{ sel_mood }}&language={{ sel_lang }}">Previous</a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&category={{ sel_cat }}&genre={{ sel_genre }}&mood={{ sel_mood }}&language={{ sel_lang }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty">No songs found matching your search criteria. <a href="{% url 'songs' %}">Clear filters</a> to view all songs.</div>
+  {% endif %}
+</section>
+{% endblock %}
+

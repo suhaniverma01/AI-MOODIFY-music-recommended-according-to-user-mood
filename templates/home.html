@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero-banner">
+  <div>
+    <span class="eyebrow"><i class="bi bi-soundwave"></i> Full-Length Streaming & AI Discovery</span>
+    <h1>Welcome back, <span class="grad-text">{{ user.display_name }}</span></h1>
+    <p>Streaming full-length songs across Bollywood, K-pop, Hindi Indie, Regional, and Global hits with AI mood detection.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <a class="btn btn-brand" href="{% url 'ai_recommendations' %}"><i class="bi bi-stars me-1"></i>Try MOODIFY AI</a>
+      <a class="btn btn-ghost" href="{% url 'explore' %}"><i class="bi bi-compass me-1"></i>Explore Music</a>
+      <a class="btn btn-ghost" href="{% url 'mood_explorer' %}">Explore Moods</a>
+    </div>
+  </div>
+</section>
+
+<!-- Music Categories Row -->
+{% if categories %}
+<section>
+  {% include "partials/section_head.html" with title="Explore Categories" subtitle="Browse by your favorite musical universe" %}
+  <div class="mood-grid">
+    {% for cat in categories %}
+    <a class="mood-card" href="{% url 'category_detail' slug=cat.slug %}" style="--g1: {{ cat.gradient_start }}; --g2: {{ cat.gradient_end }};">
+      <span class="mc-icon"><i class="bi {{ cat.icon }}"></i></span>
+      <span class="mc-name">{{ cat.name }}</span>
+      <span class="mc-desc">{{ cat.description }}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Trending Songs -->
+<section data-queue>
+  {% include "partials/section_head.html" with title="Trending Songs" subtitle="Full-length tracks playing right now" %}
+  {% if trending %}
+  <div class="card-grid">{% for song in trending %}{% include "partials/song_card.html" %}{% endfor %}</div>
+  {% else %}
+  <div class="empty">No songs yet. Run <code>python manage.py seed_demo</code> to populate the catalog.</div>
+  {% endif %}
+</section>
+
+<!-- Bollywood Hits -->
+{% if bollywood_hits %}
+<section data-queue>
+  {% include "partials/section_head.html" with title="Bollywood Hits" subtitle="Soundtracks, romance and dance anthems" more_url="/bollywood/" %}
+  <div class="card-grid">{% for song in bollywood_hits %}{% include "partials/song_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<!-- K-pop Hits -->
+{% if kpop_hits %}
+<section data-queue>
+  {% include "partials/section_head.html" with title="K-pop Spotlight" subtitle="BTS, BLACKPINK, Stray Kids, SEVENTEEN, aespa & more" more_url="/kpop/" %}
+  <div class="card-grid">{% for song in kpop_hits %}{% include "partials/song_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<!-- Indian Regional Hits -->
+{% if regional_hits %}
+<section data-queue>
+  {% include "partials/section_head.html" with title="Indian Regional Favorites" subtitle="Punjabi, Gujarati, Tamil, Telugu & Marathi hits" more_url="/regional/" %}
+  <div class="card-grid">{% for song in regional_hits %}{% include "partials/song_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if recent %}
+<section data-queue>
+  {% include "partials/section_head.html" with title="Recently Played" %}
+  <div class="card-grid">{% for song in recent %}{% include "partials/song_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+<section data-queue>
+  {% include "partials/section_head.html" with title="Recommended for You" %}
+  <p class="hint">{% if has_preferences %}Based on the moods, genres and categories you picked in your profile.{% else %}Personalized picks. <a href="{% url 'profile' %}">Choose your preferences</a> in your profile.{% endif %}</p>
+  <div class="card-grid">{% for song in recommended %}{% include "partials/song_card.html" %}{% endfor %}</div>
+</section>
+
+{% if featured %}
+<section>
+  {% include "partials/section_head.html" with title="Featured Playlists" %}
+  <div class="card-grid">{% for pl in featured %}{% include "partials/playlist_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if artists %}
+<section>
+  {% include "partials/section_head.html" with title="Popular Artists" %}
+  <div class="card-grid">{% for artist in artists %}{% include "partials/artist_card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+
+{% if moods %}
+<section>
+  {% include "partials/section_head.html" with title="Mood-Based Music" subtitle="Pick a feeling or a vibe" %}
+  <div class="mood-grid">{% for mood in moods %}{% include "partials/mood_card.html" %}{% endfor %}</div>
+  <div class="mt-3"><a href="{% url 'mood_explorer' %}">See all moods →</a></div>
+</section>
+{% endif %}
+
+<section data-queue>
+  {% include "partials/section_head.html" with title="New Releases" %}
+  <div class="card-grid">{% for song in new_releases %}{% include "partials/song_card.html" %}{% endfor %}</div>
+</section>
+{% endblock %}

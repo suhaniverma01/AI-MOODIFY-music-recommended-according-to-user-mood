@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block content %}
+<section class="hero-banner" style="background: linear-gradient(135deg, var(--cat-ov-a), var(--cat-ov-b)), linear-gradient(135deg, {{ category.gradient_start }} 0%, {{ category.gradient_end }} 100%);">
+  <div>
+    <span class="eyebrow"><i class="bi {{ category.icon }} me-1"></i> Music Category</span>
+    <h1><span class="grad-text">{{ category.name }}</span></h1>
+    <p>{{ category.description }}</p>
+  </div>
+</section>
+
+<!-- Category Specific Filter Bars -->
+<div class="panel my-3">
+  <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+    <div class="chip-row m-0">
+      <a class="chip {% if not sel_mood and not sel_genre and not sel_lang and not sel_movie %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}">All {{ category.name }}</a>
+      
+      {% if category.slug == "bollywood" %}
+      <a class="chip {% if sel_mood == 'romantic' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?mood=romantic"><i class="bi bi-heart me-1"></i>Romantic</a>
+      <a class="chip {% if sel_mood == 'sad' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?mood=sad"><i class="bi bi-cloud-rain me-1"></i>Sad</a>
+      <a class="chip {% if sel_mood == 'party' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?mood=party"><i class="bi bi-balloon me-1"></i>Party / Dance</a>
+      <a class="chip {% if sel_mood == 'emotional' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?mood=emotional"><i class="bi bi-balloon-heart me-1"></i>Emotional</a>
+      {% endif %}
+
+      {% if category.slug == "k-pop" %}
+      <a class="chip {% if sel_genre == 'k-pop' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=k-pop">K-pop Hits</a>
+      <a class="chip {% if sel_genre == 'dance' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=dance"><i class="bi bi-lightning-charge me-1"></i>Dance Choreo</a>
+      <a class="chip {% if sel_genre == 'electronic' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=electronic">Electronic / Trap</a>
+      <a class="chip {% if sel_mood == 'energetic' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?mood=energetic">High Energy</a>
+      {% endif %}
+
+      {% if category.slug == "indian-regional" and regional_langs %}
+      {% for rlang in regional_langs %}
+      <a class="chip {% if sel_lang == rlang.code %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?lang={{ rlang.code }}">
+        {{ rlang.name }}{% if rlang.native_name %} ({{ rlang.native_name }}){% endif %}
+      </a>
+      {% endfor %}
+      {% endif %}
+
+      {% if category.slug == "hindi-music" %}
+      <a class="chip {% if sel_genre == 'acoustic' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=acoustic"><i class="bi bi-music-note me-1"></i>Acoustic</a>
+      <a class="chip {% if sel_genre == 'indie-pop' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=indie-pop">Indie Pop</a>
+      <a class="chip {% if sel_mood == 'calm' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?mood=calm">Calm & Peaceful</a>
+      {% endif %}
+
+      {% if category.slug == "international" %}
+      <a class="chip {% if sel_genre == 'synthwave' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=synthwave">Synthwave</a>
+      <a class="chip {% if sel_genre == 'lo-fi' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=lo-fi">Lo-fi</a>
+      <a class="chip {% if sel_genre == 'rock' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=rock">Rock</a>
+      <a class="chip {% if sel_genre == 'electronic' %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?genre=electronic">Electronic</a>
+      {% endif %}
+    </div>
+
+    <!-- Search in category -->
+    <form method="get" class="d-flex gap-2" data-ajax-form>
+      <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search in {{ category.name }}…" style="max-width: 200px;">
+      {% if sel_mood %}<input type="hidden" name="mood" value="{{ sel_mood }}">{% endif %}
+      {% if sel_genre %}<input type="hidden" name="genre" value="{{ sel_genre }}">{% endif %}
+      {% if sel_lang %}<input type="hidden" name="lang" value="{{ sel_lang }}">{% endif %}
+      <button class="btn btn-sm btn-brand" type="submit"><i class="bi bi-search"></i></button>
+    </form>
+  </div>
+
+  {% if movies %}
+  <div class="mt-3 pt-2 border-top border-secondary border-opacity-25">
+    <small class="hint me-2 fw-semibold">Movies:</small>
+    <div class="chip-row d-inline-flex m-0">
+      {% for m in movies %}
+      <a class="chip chip-sm {% if sel_movie == m %}active{% endif %}" href="{% url 'category_detail' slug=category.slug %}?movie={{ m }}">{{ m }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Songs Section -->
+<section data-queue>
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h2 class="section-title m-0">Tracks ({{ songs|length }})</h2>
+    {% if songs %}<button class="btn btn-sm btn-brand" onclick="window.MoodifyPlayer.playAll(this.closest('section'))"><i class="bi bi-play-fill me-1"></i>Play all</button>{% endif %}
+  </div>
+
+  {% if songs %}
+  <div class="song-list">
+    {% for song in songs %}
+    {% include "partials/song_row.html" with idx=forloop.counter %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty">No songs found matching your filter in {{ category.name }}. Try selecting a different mood or genre above.</div>
+  {% endif %}
+</section>
+
+<!-- Category Artists -->
+{% if artists %}
+<section class="mt-4">
+  {% include "partials/section_head.html" with title="Featured Artists" more_url="/artists/" %}
+  <div class="card-grid">
+    {% for artist in artists %}
+    {% include "partials/artist_card.html" %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- Category Albums -->
+{% if albums %}
+<section class="mt-4">
+  {% include "partials/section_head.html" with title="Featured Albums" more_url="/albums/" %}
+  <div class="card-grid">
+    {% for album in albums %}
+    {% include "partials/album_card.html" with album=album %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+

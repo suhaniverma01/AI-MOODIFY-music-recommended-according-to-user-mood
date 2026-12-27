@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ mood.name }}{% endblock %}
+{% block content %}
+<section class="mood-hero" style="--c1:{{ mood.gradient_start }};--c2:{{ mood.gradient_end }}">
+  <i class="bi {{ mood.icon }}"></i>
+  <div><span class="eyebrow">{{ mood.get_category_display }}</span><h1>{{ mood.name }}</h1>{% if mood.description %}<p>{{ mood.description }}</p>{% endif %}</div>
+</section>
+{% if songs %}<section data-queue>
+  <div class="d-flex align-items-center gap-3 mb-3"><button class="play-btn lg" data-action="play-all" aria-label="Play all"><i class="bi bi-play-fill"></i></button><span class="hint m-0">{{ songs|length }} song{{ songs|length|pluralize }}</span></div>
+  <div class="song-list">{% for song in songs %}{% include "partials/song_row.html" with idx=forloop.counter %}{% endfor %}</div></section>
+{% else %}<div class="empty">No songs are tagged “{{ mood.name }}” yet.</div>{% endif %}
+{% if playlists %}<section>{% include "partials/section_head.html" with title="Playlists for this mood" %}
+  <div class="card-grid">{% for pl in playlists %}{% include "partials/playlist_card.html" %}{% endfor %}</div></section>{% endif %}
+{% endblock %}
